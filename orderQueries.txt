@@ -1,0 +1,34 @@
+db.orders.aggregate([
+  { $group: { _id: "$customerId", totalSpent: { $sum: "$amount" } } }
+]);
+
+db.orders.aggregate([
+  {
+    $lookup: {
+      from: "customers",
+      localField: "customerId",
+      foreignField: "_id",
+      as: "customerInfo"
+    }
+  }
+]);
+
+db.orders.aggregate([
+  { $match: { amount: { $gt: 500 } } }
+]);
+
+db.orders.aggregate([
+  { $group: { _id: "$customerId", averageOrderAmount: { $avg: "$amount" } } }
+]);
+
+db.orders.aggregate([
+  {
+    $lookup: {
+      from: "customers",
+      localField: "customerId",
+      foreignField: "_id",
+      as: "customerInfo"
+    }
+  },
+  { $unwind: "$customerInfo" }
+]);
